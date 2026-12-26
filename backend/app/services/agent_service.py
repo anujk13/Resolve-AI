@@ -15,6 +15,7 @@ def analyze_and_persist_ticket(
     ticket: Ticket,
     add_ai_message: bool = True,
     replace_pending_approval: bool = False,
+    force_fallback: bool = False,
 ) -> AIAnalysis:
     """Runs the 7-node LangGraph workflow for a ticket and persists analysis + approval requests."""
     result = run_ticket_agent(
@@ -24,6 +25,7 @@ def analyze_and_persist_ticket(
         hinted_category=ticket.category,
         explicit_order_id=ticket.order_id,
         ticket_id=ticket.id,
+        force_fallback=force_fallback,
     )
 
     data = result["analysis"]

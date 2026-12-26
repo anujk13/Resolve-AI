@@ -19,6 +19,7 @@ class TicketAgentState(TypedDict, total=False):
     description: str
     hinted_category: str
     explicit_order_id: Optional[str]
+    force_fallback: bool
 
     # Intermediate state
     detected_order_id: Optional[str]
@@ -106,6 +107,7 @@ def classify_issue_node(state: TicketAgentState) -> Dict[str, Any]:
         rag_sources=[],
         order_context=order_context,
         refund_eligibility=None,
+        force_fallback=bool(state.get("force_fallback", False)),
     )
 
     summary = (
@@ -239,6 +241,7 @@ def generate_resolution_node(state: TicketAgentState) -> Dict[str, Any]:
         rag_sources=sources_objs,
         order_context=state.get("order_context"),
         refund_eligibility=state.get("refund_eligibility"),
+        force_fallback=bool(state.get("force_fallback", False)),
     )
 
     # Preserve info sufficiency decision

@@ -182,8 +182,9 @@ def seed_database(db: Session) -> None:
         db.commit()
         db.refresh(ticket)
 
-        # Run full LangGraph triage workflow for each seeded ticket
-        analyze_and_persist_ticket(db, ticket, add_ai_message=True)
+        # Run full LangGraph triage workflow using local deterministic engine
+        # to avoid hitting Gemini Free Tier rate limits during server startup.
+        analyze_and_persist_ticket(db, ticket, add_ai_message=True, force_fallback=True)
 
         # Restore resolved/in_progress status for demo realism after triage
         if item["initial_status"] == "resolved":

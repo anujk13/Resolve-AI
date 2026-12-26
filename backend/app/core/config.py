@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.8-flash"
 
     chroma_persist_dir: str = str(BASE_DIR / "chroma_data")
     embedding_model: str = "all-MiniLM-L6-v2"

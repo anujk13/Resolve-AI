@@ -69,6 +69,7 @@ def run_ticket_agent(
     hinted_category: str = "General",
     explicit_order_id: Optional[str] = None,
     ticket_id: Optional[int] = None,
+    force_fallback: bool = False,
 ) -> Dict[str, Any]:
     workflow = get_ticket_workflow()
     initial_state: TicketAgentState = {
@@ -78,6 +79,7 @@ def run_ticket_agent(
         "description": description,
         "hinted_category": hinted_category,
         "explicit_order_id": explicit_order_id,
+        "force_fallback": force_fallback,
         "workflow_trace": [],
     }
     result = workflow.invoke(initial_state)

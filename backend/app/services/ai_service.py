@@ -227,11 +227,26 @@ def analyze_ticket(
     rag_sources: Optional[List[RAGSourceSchema]] = None,
     order_context: Optional[Dict[str, Any]] = None,
     refund_eligibility: Optional[Dict[str, Any]] = None,
+    force_fallback: bool = False,
 ) -> Tuple[AITicketAnalysisSchema, bool, str]:
     """Analyze a ticket via Gemini API (structured JSON + Pydantic) with deterministic fallback.
 
+    When force_fallback=True (e.g., initial demo seeding), skips live Gemini API calls
+    so startup is instant and avoids Free Tier rate limits.
+
     Returns (analysis_schema, used_fallback, model_name).
     """
+    if force_fallback:
+        fallback = _deterministic_classify(
+            subject=subject,
+            description=description,
+            hinted_category=hinted_category,
+            rag_sources=rag_sources,
+            order_context=order_context,
+            refund_eligibility=refund_eligibility,
+        )
+        return fallback, True, "deterministic-fallback"
+
     sources_text = "\n".join(
         f"- [{s.title}] ({s.category}): {s.snippet}" for s in (rag_sources or [])
     ) or "No matching policy documents found."
