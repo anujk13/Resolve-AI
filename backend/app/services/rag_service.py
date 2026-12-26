@@ -125,7 +125,7 @@ class RAGService:
             logger.error("Failed to initialize ChromaDB PersistentClient: %s", exc)
             raise
 
-        # Prefer SentenceTransformers (check cache first for instant startup); fall back cleanly if unavailable
+        # Prefer SentenceTransformers if installed & cached; otherwise use fast local hash embeddings
         if self._embedding_fn is None:
             if settings.embedding_local_only and not _is_hf_model_cached(settings.embedding_model):
                 logger.info(
@@ -143,6 +143,12 @@ class RAGService:
                     )
                     self._embedding_backend = f"sentence-transformers:{settings.embedding_model}"
                     logger.info("Using SentenceTransformer embeddings: %s", settings.embedding_model)
+                except ImportError:
+                    logger.info(
+                        "sentence-transformers is not installed. Using fast local hash embeddings in ChromaDB."
+                    )
+                    self._embedding_fn = LocalHashEmbeddingFunction()
+                    self._embedding_backend = "local-hash-fallback"
                 except Exception as exc:
                     logger.warning(
                         "SentenceTransformer '%s' unavailable (%s). Falling back to local hash embeddings.",
